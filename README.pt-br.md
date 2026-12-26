@@ -21,7 +21,7 @@
 - [O que é o A-Translator?](#o-que-é-o-a-translator)
 - [O que o A-Translator não é](#o-que-o-a-translator-não-é)
 - [Instalação](#instalação)
-- [App de desktop do Alchemy (macOS)](#app-de-desktop-do-alchemy-macos)
+- [App de desktop do Alchemy (macOS e Windows)](#app-de-desktop-do-alchemy-macos-e-windows)
 - [Uso](#uso)
 - [Dicionários disponíveis](#dicionários-disponíveis)
 - [Tipos e formato de dicionário](#tipos-e-formato-de-dicionário)
@@ -79,22 +79,33 @@ Configurações recomendadas:
 
 As próximas atualizações do script são feitas automaticamente pelo Tampermonkey.
 
-## App de desktop do Alchemy (macOS)
+## App de desktop do Alchemy (macOS e Windows)
 
 O Tampermonkey não funciona dentro do app de desktop do Alchemy. O **Alchemy Launcher** resolve isso: ele abre o app do Alchemy com o A-Translator injetado.
+
+### macOS
 
 1. Instale o [Node.js](https://nodejs.org) 22 ou mais recente.
 2. Baixe o `Alchemy-Launcher-macOS.zip` na [última versão publicada](https://github.com/BriocheMasquee/a-translator/releases/latest), descompacte-o e mova o **Alchemy Launcher** para a pasta Aplicativos.
 3. Na primeira vez, o macOS pode se recusar a abri-lo porque ele não é notarizado pela Apple: clique com o botão direito no app, escolha **Abrir** e confirme. (Alternativa: `xattr -dr com.apple.quarantine "/Applications/Alchemy Launcher.app"` no Terminal.)
 4. A partir daí, abra o Alchemy pelo launcher. Se o Alchemy já estiver aberto, o launcher pergunta antes de fechá-lo e reiniciá-lo.
 
+### Windows (beta)
+
+1. Instale o [Node.js](https://nodejs.org) 22 ou mais recente.
+2. Baixe o `Alchemy-Launcher-Windows.zip` na [última versão publicada](https://github.com/BriocheMasquee/a-translator/releases/latest). Antes de extraí-lo, clique nele com o botão direito, escolha **Propriedades** e marque **Desbloquear**, se a caixa aparecer.
+3. Extraia todo o zip para uma pasta que você vai manter, clique com o botão direito em `installer-windows.ps1` e escolha **Executar com o PowerShell**. O atalho **Alchemy (traduit)** é criado na área de trabalho e no menu Iniciar.
+4. Abra sempre o Alchemy por esse atalho. Pelo ícone habitual, o Alchemy abre sem a tradução.
+
+Esta versão é recente e foi testada em poucos computadores: relate os problemas nas [issues](https://github.com/BriocheMasquee/a-translator/issues).
+
 Bom saber:
 
 - Enquanto o Alchemy está aberto, uma porta de depuração fica aberta apenas no seu próprio computador (127.0.0.1, porta aleatória). Nada fica acessível de fora.
 - A cada abertura, o launcher procura uma versão mais nova do script neste repositório e a usa, se houver; sem conexão, ele usa a cópia embutida.
 - Se o Alchemy se atualizar e reiniciar sem a tradução, o launcher oferece reiniciá-lo com a tradução.
-- Por enquanto, as mensagens do launcher estão em francês. O registro (log) fica em `~/Library/Logs/Alchemy Launcher.log`.
-- Código-fonte e script de compilação: [`launcher/macos/`](launcher/macos/).
+- Por enquanto, as mensagens do launcher estão em francês. O registro (log) fica em `~/Library/Logs/Alchemy Launcher.log` (macOS) ou `%APPDATA%\Alchemy Launcher\launcher.log` (Windows).
+- Código-fonte e scripts de compilação: [`launcher/macos/`](launcher/macos/) e [`launcher/windows/`](launcher/windows/).
 
 ## Uso
 

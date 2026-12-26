@@ -21,7 +21,7 @@
 - [Czym jest A-Translator](#czym-jest-a-translator)
 - [Czym A-Translator nie jest](#czym-a-translator-nie-jest)
 - [Instalacja](#instalacja)
-- [Aplikacja desktopowa Alchemy (macOS)](#aplikacja-desktopowa-alchemy-macos)
+- [Aplikacja desktopowa Alchemy (macOS i Windows)](#aplikacja-desktopowa-alchemy-macos-i-windows)
 - [Użycie](#użycie)
 - [Dostępne słowniki](#dostępne-słowniki)
 - [Typy i format słowników](#typy-i-format-słowników)
@@ -79,22 +79,33 @@ Zalecane ustawienia:
 
 Kolejne aktualizacje skryptu są obsługiwane automatycznie przez Tampermonkey.
 
-## Aplikacja desktopowa Alchemy (macOS)
+## Aplikacja desktopowa Alchemy (macOS i Windows)
 
 Tampermonkey nie działa w aplikacji desktopowej Alchemy. **Alchemy Launcher** rozwiązuje ten problem: uruchamia aplikację Alchemy z wstrzykniętym A-Translator.
+
+### macOS
 
 1. Zainstaluj [Node.js](https://nodejs.org) w wersji 22 lub nowszej.
 2. Pobierz `Alchemy-Launcher-macOS.zip` z [najnowszego wydania](https://github.com/BriocheMasquee/a-translator/releases/latest), rozpakuj go i przenieś **Alchemy Launcher** do folderu Programy.
 3. Za pierwszym razem macOS może odmówić otwarcia aplikacji, ponieważ nie jest notaryzowana przez Apple: kliknij ją prawym przyciskiem myszy, wybierz **Otwórz** i potwierdź. (Alternatywa: `xattr -dr com.apple.quarantine "/Applications/Alchemy Launcher.app"` w Terminalu.)
 4. Od tej pory uruchamiaj Alchemy przez launcher. Jeśli Alchemy jest już otwarte, launcher zapyta, zanim je zamknie i uruchomi ponownie.
 
+### Windows (beta)
+
+1. Zainstaluj [Node.js](https://nodejs.org) w wersji 22 lub nowszej.
+2. Pobierz `Alchemy-Launcher-Windows.zip` z [najnowszego wydania](https://github.com/BriocheMasquee/a-translator/releases/latest). Przed rozpakowaniem kliknij plik prawym przyciskiem myszy, wybierz **Właściwości** i zaznacz **Odblokuj**, jeśli to pole jest widoczne.
+3. Rozpakuj cały plik zip do folderu, który zachowasz, a następnie kliknij prawym przyciskiem myszy `installer-windows.ps1` i wybierz **Uruchom z programem PowerShell**. Skrót **Alchemy (traduit)** pojawi się na pulpicie i w menu Start.
+4. Zawsze otwieraj Alchemy tym skrótem. Zwykła ikona otwiera Alchemy bez tłumaczenia.
+
+Ta wersja jest nowa i była testowana na niewielu komputerach: problemy zgłaszaj w [issues](https://github.com/BriocheMasquee/a-translator/issues).
+
 Warto wiedzieć:
 
 - Gdy Alchemy działa, port debugowania jest otwarty tylko na Twoim komputerze (127.0.0.1, losowy port). Nic nie jest dostępne z zewnątrz.
 - Przy każdym uruchomieniu launcher szuka w tym repozytorium nowszej wersji skryptu i używa jej, jeśli istnieje; offline używa wbudowanej kopii.
 - Jeśli Alchemy zaktualizuje się i uruchomi ponownie bez tłumaczenia, launcher zaproponuje uruchomienie go ponownie z tłumaczeniem.
-- Na razie komunikaty launchera są po francusku. Jego dziennik znajduje się w `~/Library/Logs/Alchemy Launcher.log`.
-- Kod źródłowy i skrypt budujący: [`launcher/macos/`](launcher/macos/).
+- Na razie komunikaty launchera są po francusku. Jego dziennik znajduje się w `~/Library/Logs/Alchemy Launcher.log` (macOS) lub `%APPDATA%\Alchemy Launcher\launcher.log` (Windows).
+- Kod źródłowy i skrypty budujące: [`launcher/macos/`](launcher/macos/) i [`launcher/windows/`](launcher/windows/).
 
 ## Użycie
 

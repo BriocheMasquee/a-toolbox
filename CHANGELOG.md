@@ -1,5 +1,10 @@
 # Changelog
 
+## Alchemy Launcher for Windows (beta) — 2026-12-26
+
+### Added
+- Alchemy Launcher for Windows, first public version: starts the Alchemy desktop app with A-Translator, like the macOS launcher. Sources in `launcher/windows/`.
+
 ## Dictionaries 4.2 — 2026-12-26
 
 The script is unchanged (2.3.0).

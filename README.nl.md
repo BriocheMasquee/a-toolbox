@@ -21,7 +21,7 @@
 - [Wat is A-Translator](#wat-is-a-translator)
 - [Wat A-Translator niet is](#wat-a-translator-niet-is)
 - [Installatie](#installatie)
-- [Alchemy-desktopapp (macOS)](#alchemy-desktopapp-macos)
+- [Alchemy-desktopapp (macOS en Windows)](#alchemy-desktopapp-macos-en-windows)
 - [Gebruik](#gebruik)
 - [Beschikbare woordenboeken](#beschikbare-woordenboeken)
 - [Woordenboektypen en indeling](#woordenboektypen-en-indeling)
@@ -79,22 +79,33 @@ Aanbevolen instellingen:
 
 Toekomstige scriptupdates worden automatisch door Tampermonkey afgehandeld.
 
-## Alchemy-desktopapp (macOS)
+## Alchemy-desktopapp (macOS en Windows)
 
 Tampermonkey werkt niet in de desktopapp van Alchemy. **Alchemy Launcher** lost dat op: hij start de Alchemy-app met A-Translator erin geïnjecteerd.
+
+### macOS
 
 1. Installeer [Node.js](https://nodejs.org) 22 of nieuwer.
 2. Download `Alchemy-Launcher-macOS.zip` van de [laatste release](https://github.com/BriocheMasquee/a-translator/releases/latest), pak het uit en verplaats **Alchemy Launcher** naar je map Programma's.
 3. De eerste keer kan macOS weigeren de app te openen omdat Apple hem niet heeft genotariseerd: klik met de rechtermuisknop op de app, kies **Open** en bevestig. (Alternatief: `xattr -dr com.apple.quarantine "/Applications/Alchemy Launcher.app"` in Terminal.)
 4. Start Alchemy voortaan via de launcher. Als Alchemy al open is, vraagt de launcher eerst of hij het mag sluiten en opnieuw starten.
 
+### Windows (bèta)
+
+1. Installeer [Node.js](https://nodejs.org) 22 of nieuwer.
+2. Download `Alchemy-Launcher-Windows.zip` van de [laatste release](https://github.com/BriocheMasquee/a-translator/releases/latest). Klik er vóór het uitpakken met de rechtermuisknop op, kies **Eigenschappen** en vink **Blokkering opheffen** aan als dat vakje er staat.
+3. Pak de hele zip uit in een map die je bewaart, klik met de rechtermuisknop op `installer-windows.ps1` en kies **Uitvoeren met PowerShell**. De snelkoppeling **Alchemy (traduit)** wordt op het bureaublad en in het menu Start gemaakt.
+4. Open Alchemy altijd met deze snelkoppeling. Met het gewone pictogram opent Alchemy zonder vertaling.
+
+Deze versie is nieuw en op weinig computers getest: meld problemen bij de [issues](https://github.com/BriocheMasquee/a-translator/issues).
+
 Goed om te weten:
 
 - Terwijl Alchemy draait, staat er een debugpoort open, alleen op je eigen computer (127.0.0.1, willekeurige poort). Van buitenaf is niets bereikbaar.
 - Bij elke start zoekt de launcher in deze repository naar een nieuwere versie van het script en gebruikt die als hij er een vindt; offline gebruikt hij het ingebouwde exemplaar.
 - Als Alchemy zichzelf bijwerkt en zonder vertaling opnieuw start, biedt de launcher aan het opnieuw te starten mét vertaling.
-- Voorlopig zijn de berichten van de launcher in het Frans. Het logbestand staat in `~/Library/Logs/Alchemy Launcher.log`.
-- Broncode en buildscript: [`launcher/macos/`](launcher/macos/).
+- Voorlopig zijn de berichten van de launcher in het Frans. Het logbestand staat in `~/Library/Logs/Alchemy Launcher.log` (macOS) of `%APPDATA%\Alchemy Launcher\launcher.log` (Windows).
+- Broncode en buildscripts: [`launcher/macos/`](launcher/macos/) en [`launcher/windows/`](launcher/windows/).
 
 ## Gebruik
 
