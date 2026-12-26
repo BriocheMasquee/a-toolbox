@@ -6,7 +6,7 @@
   Onofficieel lokalisatiehulpmiddel van de community voor [Alchemy VTT](https://alchemyrpg.com)
 
   ![Versie](https://img.shields.io/badge/versie-2.3.0-blue)
-  ![Alchemy](https://img.shields.io/badge/getest%20met%20Alchemy-1.45.0-green)
+  ![Alchemy](https://img.shields.io/badge/getest%20met%20Alchemy-1.50.0-green)
   ![Talen](https://img.shields.io/badge/talen-FR%20%7C%20ES%20%7C%20NL%20%7C%20PL%20%7C%20PT--BR-lightgrey)
   ![Licentie: MIT](https://img.shields.io/badge/licentie-MIT-blue)
 
@@ -119,11 +119,11 @@ In het venster van A-Translator kun je:
 
 | Woordenboek | Type | Versie |
 |---|---|---|
-| Frans — Core UI | core | 4.1 |
-| Spaans — Core UI | core | 4.1 |
-| Nederlands — Core UI | core | 4.1 |
-| Pools — Core UI | core | 4.1 |
-| Braziliaans Portugees — Core UI | core | 4.1 |
+| Frans — Core UI | core | 4.2 |
+| Spaans — Core UI | core | 4.2 |
+| Nederlands — Core UI | core | 4.2 |
+| Pools — Core UI | core | 4.2 |
+| Braziliaans Portugees — Core UI | core | 4.2 |
 | Frans — D&D 5E | system | 2.0 |
 
 Het Franse woordenboek is de referentie. De Spaanse, Nederlandse, Poolse en Braziliaans-Portugese woordenboeken zijn er automatisch uit afgeleid en **wachten op een controle door moedertaalsprekers**: correcties zijn van harte welkom (zie [Bijdragen](#bijdragen)).
@@ -150,7 +150,7 @@ Een woordenboek is een JSON-bestand. De sleutels zijn de Engelse teksten zoals A
     "name": "French - Core UI",
     "lang": "fr",
     "type": "core",
-    "dictVersion": "4.1"
+    "dictVersion": "4.2"
   },
   "entries": {
     "game": "Partie",
@@ -165,7 +165,7 @@ Vermeldingen kunnen ook `{variabelen}` bevatten (`"{n} dice rolled"`), meervouds
 
 A-Translator kan de officiële woordenboeken op GitHub vinden, importeren, nieuwe versies opsporen en elke module afzonderlijk bijwerken. Een woordenboek wordt alleen bijgewerkt als zijn `dictVersion` hoger wordt.
 
-Compatibiliteit: versie 2.3.0 is getest met Alchemy 1.45.0. Updates van Alchemy kunnen sommige teksten wijzigen; de woordenboeken worden daarop aangepast.
+Compatibiliteit: versie 2.3.0 is getest met Alchemy 1.50.0. Updates van Alchemy kunnen sommige teksten wijzigen; de woordenboeken worden daarop aangepast.
 
 Installaties van versie 1 worden automatisch gemigreerd, zonder handmatige conversie.
 

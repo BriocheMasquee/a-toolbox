@@ -6,7 +6,7 @@
   Unofficial, community-driven localization tool for [Alchemy VTT](https://alchemyrpg.com)
 
   ![Version](https://img.shields.io/badge/version-2.3.0-blue)
-  ![Alchemy](https://img.shields.io/badge/tested%20with%20Alchemy-1.45.0-green)
+  ![Alchemy](https://img.shields.io/badge/tested%20with%20Alchemy-1.50.0-green)
   ![Languages](https://img.shields.io/badge/languages-FR%20%7C%20ES%20%7C%20NL%20%7C%20PL%20%7C%20PT--BR-lightgrey)
   ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 
@@ -119,11 +119,11 @@ From the A-Translator window you can:
 
 | Dictionary | Type | Version |
 |---|---|---|
-| French — Core UI | core | 4.1 |
-| Spanish — Core UI | core | 4.1 |
-| Dutch — Core UI | core | 4.1 |
-| Polish — Core UI | core | 4.1 |
-| Brazilian Portuguese — Core UI | core | 4.1 |
+| French — Core UI | core | 4.2 |
+| Spanish — Core UI | core | 4.2 |
+| Dutch — Core UI | core | 4.2 |
+| Polish — Core UI | core | 4.2 |
+| Brazilian Portuguese — Core UI | core | 4.2 |
 | French — D&D 5E | system | 2.0 |
 
 The French dictionary is the reference one. Spanish, Dutch, Polish and Brazilian Portuguese were drafted automatically from it and are **waiting for a review by native speakers**: corrections are very welcome (see [Contributing](#contributing)).
@@ -150,7 +150,7 @@ A dictionary is a JSON file. The keys are the English texts as displayed by Alch
     "name": "French - Core UI",
     "lang": "fr",
     "type": "core",
-    "dictVersion": "4.1"
+    "dictVersion": "4.2"
   },
   "entries": {
     "game": "Partie",
@@ -165,7 +165,7 @@ Entries can also contain `{variables}` (`"{n} dice rolled"`), plural variants (`
 
 A-Translator can discover the official dictionaries on GitHub, import them, detect new versions and update each module individually. A dictionary only updates when its `dictVersion` increases.
 
-Compatibility: version 2.3.0 was tested with Alchemy 1.45.0. Alchemy updates may change some texts; dictionaries are updated accordingly.
+Compatibility: version 2.3.0 was tested with Alchemy 1.50.0. Alchemy updates may change some texts; dictionaries are updated accordingly.
 
 Version 1 installations are migrated automatically, with no manual conversion.
 

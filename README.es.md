@@ -6,7 +6,7 @@
   Herramienta de localización comunitaria y no oficial para [Alchemy VTT](https://alchemyrpg.com)
 
   ![Versión](https://img.shields.io/badge/versi%C3%B3n-2.3.0-blue)
-  ![Alchemy](https://img.shields.io/badge/probado%20con%20Alchemy-1.45.0-green)
+  ![Alchemy](https://img.shields.io/badge/probado%20con%20Alchemy-1.50.0-green)
   ![Idiomas](https://img.shields.io/badge/idiomas-FR%20%7C%20ES%20%7C%20NL%20%7C%20PL%20%7C%20PT--BR-lightgrey)
   ![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)
 
@@ -119,11 +119,11 @@ Desde la ventana de A-Translator puedes:
 
 | Diccionario | Tipo | Versión |
 |---|---|---|
-| Francés — Core UI | core | 4.1 |
-| Español — Core UI | core | 4.1 |
-| Neerlandés — Core UI | core | 4.1 |
-| Polaco — Core UI | core | 4.1 |
-| Portugués de Brasil — Core UI | core | 4.1 |
+| Francés — Core UI | core | 4.2 |
+| Español — Core UI | core | 4.2 |
+| Neerlandés — Core UI | core | 4.2 |
+| Polaco — Core UI | core | 4.2 |
+| Portugués de Brasil — Core UI | core | 4.2 |
 | Francés — D&D 5E | system | 2.0 |
 
 El diccionario francés es la referencia. Los diccionarios en español, neerlandés, polaco y portugués de Brasil se redactaron automáticamente a partir de él y **esperan la revisión de hablantes nativos**: las correcciones son muy bienvenidas (consulta [Contribuir](#contribuir)).
@@ -150,7 +150,7 @@ Un diccionario es un archivo JSON. Las claves son los textos en inglés tal como
     "name": "French - Core UI",
     "lang": "fr",
     "type": "core",
-    "dictVersion": "4.1"
+    "dictVersion": "4.2"
   },
   "entries": {
     "game": "Partie",
@@ -165,7 +165,7 @@ Las entradas también pueden contener `{variables}` (`"{n} dice rolled"`), varia
 
 A-Translator puede descubrir los diccionarios oficiales en GitHub, importarlos, detectar nuevas versiones y actualizar cada módulo por separado. Un diccionario solo se actualiza cuando aumenta su `dictVersion`.
 
-Compatibilidad: la versión 2.3.0 se probó con Alchemy 1.45.0. Las actualizaciones de Alchemy pueden cambiar algunos textos; los diccionarios se actualizan en consecuencia.
+Compatibilidad: la versión 2.3.0 se probó con Alchemy 1.50.0. Las actualizaciones de Alchemy pueden cambiar algunos textos; los diccionarios se actualizan en consecuencia.
 
 Las instalaciones de la versión 1 se migran automáticamente, sin ninguna conversión manual.
 

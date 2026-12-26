@@ -1,5 +1,13 @@
 # Changelog
 
+## Dictionaries 4.2 — 2026-12-26
+
+The script is unchanged (2.3.0).
+
+### Added
+- About 250 new entries in each core dictionary (FR, ES, NL, PL, PT-BR) and in the `XX-core` template, for the texts added by Alchemy up to 1.50.0: mini map, fog and grid settings, map effects and particles, table tilt and layers, Spotlight, custom emojis and reactions, votes, notifications, trackers, default actions, character generator, currencies, System Builder options.
+- Texts that were still in English: delete dialogs, copy of an object to a Homebrew module.
+
 ## 2.3.0 — 2026-11-15
 
 ### Added

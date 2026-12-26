@@ -6,7 +6,7 @@
   Nieoficjalne narzędzie do lokalizacji tworzone przez społeczność dla [Alchemy VTT](https://alchemyrpg.com)
 
   ![Wersja](https://img.shields.io/badge/wersja-2.3.0-blue)
-  ![Alchemy](https://img.shields.io/badge/testowano%20z%20Alchemy-1.45.0-green)
+  ![Alchemy](https://img.shields.io/badge/testowano%20z%20Alchemy-1.50.0-green)
   ![Języki](https://img.shields.io/badge/j%C4%99zyki-FR%20%7C%20ES%20%7C%20NL%20%7C%20PL%20%7C%20PT--BR-lightgrey)
   ![Licencja: MIT](https://img.shields.io/badge/licencja-MIT-blue)
 
@@ -119,11 +119,11 @@ W oknie A-Translator możesz:
 
 | Słownik | Typ | Wersja |
 |---|---|---|
-| Francuski — Core UI | core | 4.1 |
-| Hiszpański — Core UI | core | 4.1 |
-| Niderlandzki — Core UI | core | 4.1 |
-| Polski — Core UI | core | 4.1 |
-| Portugalski (Brazylia) — Core UI | core | 4.1 |
+| Francuski — Core UI | core | 4.2 |
+| Hiszpański — Core UI | core | 4.2 |
+| Niderlandzki — Core UI | core | 4.2 |
+| Polski — Core UI | core | 4.2 |
+| Portugalski (Brazylia) — Core UI | core | 4.2 |
 | Francuski — D&D 5E | system | 2.0 |
 
 Słownik francuski jest wzorcowy. Słowniki hiszpański, niderlandzki, polski i portugalski (Brazylia) zostały przygotowane automatycznie na jego podstawie i **czekają na sprawdzenie przez native speakerów**: poprawki są bardzo mile widziane (zobacz [Współtworzenie](#współtworzenie)).
@@ -150,7 +150,7 @@ Słownik to plik JSON. Kluczami są angielskie teksty w takiej postaci, w jakiej
     "name": "French - Core UI",
     "lang": "fr",
     "type": "core",
-    "dictVersion": "4.1"
+    "dictVersion": "4.2"
   },
   "entries": {
     "game": "Partie",
@@ -165,7 +165,7 @@ Wpisy mogą też zawierać `{zmienne}` (`"{n} dice rolled"`), warianty liczby mn
 
 A-Translator potrafi znajdować oficjalne słowniki na GitHubie, importować je, wykrywać nowe wersje i aktualizować każdy moduł osobno. Słownik jest aktualizowany tylko wtedy, gdy jego `dictVersion` wzrośnie.
 
-Zgodność: wersja 2.3.0 została przetestowana z Alchemy 1.45.0. Aktualizacje Alchemy mogą zmienić niektóre teksty; słowniki są wtedy odpowiednio aktualizowane.
+Zgodność: wersja 2.3.0 została przetestowana z Alchemy 1.50.0. Aktualizacje Alchemy mogą zmienić niektóre teksty; słowniki są wtedy odpowiednio aktualizowane.
 
 Instalacje wersji 1 są migrowane automatycznie, bez ręcznej konwersji.
 
