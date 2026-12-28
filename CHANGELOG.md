@@ -1,5 +1,12 @@
 # Changelog
 
+## Dictionaries 4.3 — 2026-12-28
+
+The script is unchanged (2.3.0).
+
+### Added
+- About 50 new entries in each core dictionary (FR, ES, NL, PL, PT-BR) and in the `XX-core` template: tactical panel (atmosphere, weather effects, grid display, snapping, fit map to grid), profile card, image gallery, modules and purchases, custom dice journal art.
+
 ## Alchemy Launcher for Windows (beta) — 2026-12-26
 
 ### Added

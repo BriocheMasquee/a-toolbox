@@ -130,11 +130,11 @@ Na janela do A-Translator, você pode:
 
 | Dicionário | Tipo | Versão |
 |---|---|---|
-| Francês — Core UI | core | 4.2 |
-| Espanhol — Core UI | core | 4.2 |
-| Holandês — Core UI | core | 4.2 |
-| Polonês — Core UI | core | 4.2 |
-| Português do Brasil — Core UI | core | 4.2 |
+| Francês — Core UI | core | 4.3 |
+| Espanhol — Core UI | core | 4.3 |
+| Holandês — Core UI | core | 4.3 |
+| Polonês — Core UI | core | 4.3 |
+| Português do Brasil — Core UI | core | 4.3 |
 | Francês — D&D 5E | system | 2.0 |
 
 O dicionário francês é a referência. Os dicionários em espanhol, holandês, polonês e português do Brasil foram redigidos automaticamente a partir dele e **aguardam revisão por falantes nativos**: correções são muito bem-vindas (veja [Contribuições](#contribuições)).
@@ -161,7 +161,7 @@ Um dicionário é um arquivo JSON. As chaves são os textos em inglês, exatamen
     "name": "French - Core UI",
     "lang": "fr",
     "type": "core",
-    "dictVersion": "4.2"
+    "dictVersion": "4.3"
   },
   "entries": {
     "game": "Partie",

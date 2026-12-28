@@ -130,11 +130,11 @@ In het venster van A-Translator kun je:
 
 | Woordenboek | Type | Versie |
 |---|---|---|
-| Frans — Core UI | core | 4.2 |
-| Spaans — Core UI | core | 4.2 |
-| Nederlands — Core UI | core | 4.2 |
-| Pools — Core UI | core | 4.2 |
-| Braziliaans Portugees — Core UI | core | 4.2 |
+| Frans — Core UI | core | 4.3 |
+| Spaans — Core UI | core | 4.3 |
+| Nederlands — Core UI | core | 4.3 |
+| Pools — Core UI | core | 4.3 |
+| Braziliaans Portugees — Core UI | core | 4.3 |
 | Frans — D&D 5E | system | 2.0 |
 
 Het Franse woordenboek is de referentie. De Spaanse, Nederlandse, Poolse en Braziliaans-Portugese woordenboeken zijn er automatisch uit afgeleid en **wachten op een controle door moedertaalsprekers**: correcties zijn van harte welkom (zie [Bijdragen](#bijdragen)).
@@ -161,7 +161,7 @@ Een woordenboek is een JSON-bestand. De sleutels zijn de Engelse teksten zoals A
     "name": "French - Core UI",
     "lang": "fr",
     "type": "core",
-    "dictVersion": "4.2"
+    "dictVersion": "4.3"
   },
   "entries": {
     "game": "Partie",
