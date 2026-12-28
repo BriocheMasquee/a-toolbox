@@ -1,5 +1,15 @@
 # Changelog
 
+## Dictionaries 4.4 — 2026-12-28
+
+The script is unchanged (2.3.0).
+
+### Added
+- More than 560 new entries in each core dictionary (FR, ES, NL, PL, PT-BR) and in the `XX-core` template, after a full review of Alchemy's interface texts: token menu, Spotlight, drawing and fog tools, initiative, dice, trackers, sheet builder, library, game connection, account and purchases, error messages.
+
+### Fixed
+- PT-BR: "Send to Back" was mistranslated.
+
 ## Dictionaries 4.3 — 2026-12-28
 
 The script is unchanged (2.3.0).

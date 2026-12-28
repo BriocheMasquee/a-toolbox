@@ -130,11 +130,11 @@ W oknie A-Translator możesz:
 
 | Słownik | Typ | Wersja |
 |---|---|---|
-| Francuski — Core UI | core | 4.3 |
-| Hiszpański — Core UI | core | 4.3 |
-| Niderlandzki — Core UI | core | 4.3 |
-| Polski — Core UI | core | 4.3 |
-| Portugalski (Brazylia) — Core UI | core | 4.3 |
+| Francuski — Core UI | core | 4.4 |
+| Hiszpański — Core UI | core | 4.4 |
+| Niderlandzki — Core UI | core | 4.4 |
+| Polski — Core UI | core | 4.4 |
+| Portugalski (Brazylia) — Core UI | core | 4.4 |
 | Francuski — D&D 5E | system | 2.0 |
 
 Słownik francuski jest wzorcowy. Słowniki hiszpański, niderlandzki, polski i portugalski (Brazylia) zostały przygotowane automatycznie na jego podstawie i **czekają na sprawdzenie przez native speakerów**: poprawki są bardzo mile widziane (zobacz [Współtworzenie](#współtworzenie)).
@@ -161,7 +161,7 @@ Słownik to plik JSON. Kluczami są angielskie teksty w takiej postaci, w jakiej
     "name": "French - Core UI",
     "lang": "fr",
     "type": "core",
-    "dictVersion": "4.3"
+    "dictVersion": "4.4"
   },
   "entries": {
     "game": "Partie",
