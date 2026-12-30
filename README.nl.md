@@ -5,7 +5,7 @@
 
   Onofficieel lokalisatiehulpmiddel van de community voor [Alchemy VTT](https://alchemyrpg.com)
 
-  ![Versie](https://img.shields.io/badge/versie-2.3.0-blue)
+  ![Versie](https://img.shields.io/badge/versie-2.4.1-blue)
   ![Alchemy](https://img.shields.io/badge/getest%20met%20Alchemy-1.50.0-green)
   ![Talen](https://img.shields.io/badge/talen-FR%20%7C%20ES%20%7C%20NL%20%7C%20PL%20%7C%20PT--BR-lightgrey)
   ![Licentie: MIT](https://img.shields.io/badge/licentie-MIT-blue)
@@ -176,7 +176,7 @@ Vermeldingen kunnen ook `{variabelen}` bevatten (`"{n} dice rolled"`), meervouds
 
 A-Translator kan de officiële woordenboeken op GitHub vinden, importeren, nieuwe versies opsporen en elke module afzonderlijk bijwerken. Een woordenboek wordt alleen bijgewerkt als zijn `dictVersion` hoger wordt.
 
-Compatibiliteit: versie 2.3.0 is getest met Alchemy 1.50.0. Updates van Alchemy kunnen sommige teksten wijzigen; de woordenboeken worden daarop aangepast.
+Compatibiliteit: versie 2.4.1 is getest met Alchemy 1.50.0. Updates van Alchemy kunnen sommige teksten wijzigen; de woordenboeken worden daarop aangepast.
 
 Installaties van versie 1 worden automatisch gemigreerd, zonder handmatige conversie.
 

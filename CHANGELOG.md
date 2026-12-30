@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.4.1 — 2026-12-30
+
+### Added
+- Each dictionary can be deleted on its own (red cross at the end of its line). Nothing is final before "Save".
+- The GitHub import menu separates languages, game systems and custom packs.
+- Several dictionaries can be imported, updated or deleted before a single "Save".
+- Every installed language is listed in the dictionary stack.
+- Chat: the message step of an Alchemy action is translated when its whole text is a (long) dictionary entry.
+
+### Changed
+- Passwords and sign-in names are left out of the typed texts the script remembers; the remembered texts are cleared once, and on uninstall.
+- After an import, the editor shows all the active dictionaries.
+- In the editor, a line break inside a text is shown as `\n`.
+
+### Fixed
+- Importing or updating two dictionaries before saving kept only the last one.
+- Editing a line could merge the active dictionaries, overwrite a disabled one, or lose existing user overrides.
+- Editing any line damaged entries whose key contains `=` and texts of several lines. The wrong user overrides this created are removed at the next save.
+- Enter on "Cancel" in a confirmation dialog confirmed it.
+- HTML in a dictionary is shown as plain text in the A-Translator window.
+
 ## Dictionaries 4.5 — 2026-12-30
 
 ### Added

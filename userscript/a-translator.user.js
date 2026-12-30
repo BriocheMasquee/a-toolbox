@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         A-Translator
 // @namespace    https://github.com/BriocheMasquee
-// @version      2.3.0
+// @version      2.4.1
 // @description  Unofficial Alchemy VTT UI translator (dictionary-based)
 // @author       Brioche Masquée
 // @match        https://app.alchemyrpg.com/*
@@ -30,6 +30,7 @@
   const KEY_DICT_META = "__alchemy_translate_dict_meta__";
   const KEY_META_LEGACY = "__alchemy_translate_meta__";
   const KEY_USER_TEXTS = "__alchemy_translate_user_texts__";
+  const KEY_USER_TEXTS_CLEANED = "__alchemy_translate_user_texts_cleaned__";
 
   // V2 dictionary pack storage. These keys are added without replacing the legacy
   // single-dictionary storage yet, so v1.x data remains fully compatible.
@@ -552,6 +553,32 @@
        return "page:" + location.pathname;
       },
 
+      // Password fields are never read. A field stays one after a "show password" button turned it into a text field.
+      _isPasswordField(f) {
+        if (!f || f.tagName !== "INPUT") return false;
+        this._passwordFields = this._passwordFields || new WeakSet();
+        if (this._passwordFields.has(f)) return true;
+        const isPassword =
+          (f.getAttribute("type") || "").toLowerCase() === "password" ||
+          /passw/i.test([f.getAttribute("autocomplete"), f.getAttribute("name"), f.id].join(" "));
+        if (isPassword) this._passwordFields.add(f);
+        return isPassword;
+      },
+
+      // User name / e-mail of a sign-in form: any input shown together with a password field. Never stored
+      // (still known in memory for a few minutes, like any typed text, so the display does not change).
+      _isLoginField(f) {
+        if (!f || f.tagName !== "INPUT") return false;
+        this._loginFields = this._loginFields || new WeakSet();
+        if (this._loginFields.has(f)) return true;
+        const isLogin =
+          (f.getAttribute("type") || "").toLowerCase() === "email" ||
+          /\b(username|email)\b/i.test(f.getAttribute("autocomplete") || "") ||
+          Array.from((f.form || document).querySelectorAll("input")).some((i) => i.form === f.form && this._isPasswordField(i));
+        if (isLogin) this._loginFields.add(f);
+        return isLogin;
+      },
+
       _harvestFieldValues(el, scopeKey) {
        const root = el.closest?.('[role="dialog"]') || document.body;
 
@@ -573,9 +600,10 @@
 
         const fields = root.querySelectorAll?.("input, textarea") || [];
         for (const f of fields) {
+          if (this._isPasswordField(f)) continue;
         if (f.tagName === "INPUT") {
             const type = (f.getAttribute("type") || "text").toLowerCase();
-              if (type && !["text", "search", "email", "url", "tel", "password"].includes(type)) continue;
+              if (type && !["text", "search", "email", "url", "tel"].includes(type)) continue;
             }
 
           const v = String(f.value || "").trim();
@@ -615,13 +643,28 @@
         return true;
       },
 
+      // The message step of an Alchemy action ("If the above value is greater than...") is posted
+      // like a player's message, in the same markup. It is recognized by its whole text being a
+      // dictionary key; short keys are left out because a player may type them ("Yes", "Dice roll").
+      _isActionMessage(body) {
+        const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+        let text = "";
+        while (walker.nextNode()) {
+          const n = walker.currentNode;
+          text += this.textOrig.has(n) ? this.textOrig.get(n) : n.nodeValue;
+        }
+        const key = text.trim().toLowerCase();
+        return key.length >= 25 && this.dict.has(key);
+      },
+
       _isInChatUserMessage(nodeOrEl) {
        const el = nodeOrEl?.nodeType === 1 ? nodeOrEl : nodeOrEl?.parentElement;
         if (!el || !el.closest) return false;
         if (!el.closest('[data-testid="virtuoso-item-list"]')) return false;
         // Alchemy 1.45 markup: the text a player typed lives in a selectable, pre-wrapped body
         // (classes "!select-text whitespace-pre-wrap ..."). System lines and dice cards do not.
-        if (el.closest('[class*="whitespace-pre-wrap"][class*="select-text"]')) return true;
+        const body = el.closest('[class*="whitespace-pre-wrap"][class*="select-text"]');
+        if (body) return !this._isActionMessage(body);
         // Older markup.
         const row = el.closest('div[style*="flex-direction: row"][style*="padding-left: 6px"]');
         if (!row) return false;
@@ -1024,6 +1067,7 @@
 
   core.loadDictFromStorage();
   core.loadEnabledFromStorage();
+  cleanStoredUserTextsOnce();
   core.loadUserTextsFromStorage();
 
   // V2 preparation: migrate the current legacy dictionary into the new pack
@@ -1031,12 +1075,22 @@
   ensureDictionaryPackMigration();
   migrateLocalPacksToUserOverrides();
 
+  // Up to 2.3.0 the stored typed texts could include passwords and user names, and nothing tells them apart: start afresh, once.
+  function cleanStoredUserTextsOnce() {
+    try {
+      if (localStorage.getItem(KEY_USER_TEXTS_CLEANED) === "2") return;
+      localStorage.removeItem(KEY_USER_TEXTS);
+      localStorage.setItem(KEY_USER_TEXTS_CLEANED, "2");
+    } catch (_) {}
+  }
+
   function installRecentUserValueTracker() {
     const track = (e) => {
       if (!core || !core.enabled) return;
       const t = e.target;
       if (!t || !t.matches) return;
       if (!t.matches("input, textarea, [contenteditable], [role='textbox']")) return;
+      if (core._isPasswordField(t)) return;
 
       let v = "";
       if (typeof t.value === "string") v = t.value;
@@ -1046,7 +1100,7 @@
       if (!v) return;
       if (v.length > 200) return;
 
-      core.rememberUserText(v);
+      if (!core._isLoginField(t)) core.rememberUserText(v);
 
       const scopeKey = core._getScopeKey(t);
 
@@ -2019,6 +2073,9 @@
     localStorage.removeItem(KEY_META_LEGACY);
     localStorage.removeItem(KEY_DICT_PACKS);
     localStorage.removeItem(KEY_ACTIVE_PACK_IDS);
+    localStorage.removeItem(KEY_USER_TEXTS);
+    localStorage.removeItem(KEY_USER_TEXTS_CLEANED);
+    core.enabled = false; // nothing typed is stored again before the reload
 
     try { delete window.AlchemyTranslate; } catch (_) {}
     try { delete window.__AlchemyTranslateCore__; } catch (_) {}
@@ -2070,8 +2127,37 @@
     const dictToLines = (dict) =>
       Object.entries(dict)
         .sort(([a], [b]) => a.localeCompare(b))
-        .map(([src, dst]) => src + " = " + dst)
+        .map(([src, dst]) => formatLine(src, dst))
         .join("\n");
+
+    // One entry = one line of the editor. A line break inside a text is shown as \n.
+    const formatLine = (src, dst) => (src + " = " + dst).replace(/\r\n|\r|\n/g, "\\n");
+
+    // Keys of the dictionaries shown in the editor: some contain "=" themselves ("games||path=/roadmap").
+    let knownKeys = new Set();
+
+    // Returns { src, dst } (dst may be empty), or null when the line is not an entry.
+    function parseLine(line) {
+      const text = String(line || "").trim();
+      if (!text || text.startsWith("#")) return null;
+      const entry = (end, start) => ({
+        src: text.slice(0, end).replace(/\\n/g, "\n").trim().toLowerCase(),
+        dst: text.slice(start).replace(/\\n/g, "\n").trim()
+      });
+
+      let found = null;
+      for (let i = text.indexOf(" = "); i !== -1; i = text.indexOf(" = ", i + 1)) {
+        const candidate = entry(i, i + 3);
+        if (!found || knownKeys.has(candidate.src)) found = candidate;
+      }
+      if (!found && text.endsWith(" =")) found = entry(text.length - 2, text.length);
+      if (!found) {
+        const i = text.indexOf("=");
+        // "word=translation" is accepted; an unfinished "word||path=..." is not an entry yet.
+        if (i !== -1 && !text.slice(0, i).includes("|")) found = entry(i, i + 1);
+      }
+      return found && found.src ? found : null;
+    }
 
     function loadDictionaryWithoutUserOverrides() {
       const packs = loadDictionaryPacks();
@@ -2209,7 +2295,10 @@
         });
         confirmOverlay.addEventListener("keydown", (e) => {
           if (e.key === "Escape") closeConfirm(false);
-          if (e.key === "Enter") closeConfirm(true);
+          if (e.key === "Enter") {
+            e.preventDefault();
+            closeConfirm(document.activeElement !== btnCancel);
+          }
         });
 
         if (cancelLabel) actions.append(btnCancel);
@@ -2256,7 +2345,7 @@
 
     const subtitle = document.createElement("div");
     subtitle.innerHTML =
-      "<a href='https://github.com/BriocheMasquee/a-translator' target='_blank' rel='noopener noreferrer' style='color:rgba(120,190,255,.92);text-decoration:none;font-weight:500;'>" + t("Join us on GitHub") + "</a>";
+      "<a href='https://github.com/BriocheMasquee/a-translator' target='_blank' rel='noopener noreferrer' style='color:rgba(120,190,255,.92);text-decoration:none;font-weight:500;'>" + escapeHtml(t("Join us on GitHub")) + "</a>";
     subtitle.style.cssText = css(
       "font-size:10px;",
       "opacity:.58;",
@@ -2425,7 +2514,7 @@
     const legalNote = document.createElement("div");
     legalNote.innerHTML =
       "Alchemy is © 2025 Arboreal, LLC. All rights reserved<br>" +
-      t("Community-driven Alchemy translator by La Brioche Masquée");
+      escapeHtml(t("Community-driven Alchemy translator by La Brioche Masquée"));
     legalNote.style.cssText = css(
       "width:100%;",
       "margin-top:auto;",
@@ -2576,7 +2665,7 @@
           "left:0;",
           "top:calc(100% + 8px);",
           "width:100%;",
-          "max-height:220px;",
+          "max-height:300px;",
           "overflow-y:auto;",
           "display:flex;",
           "flex-direction:column;",
@@ -2608,7 +2697,39 @@
           document.addEventListener("click", outsideHandler, true);
         }, 0);
 
-        for (const dict of dictionaries) {
+        // A click on a section title must not reach the button that holds the menu.
+        dropdown.addEventListener("click", (e) => e.stopPropagation());
+
+        const menuTypeOf = (dict) =>
+          dict.type || (/-core$/i.test(String(dict.id || "")) ? "core" : "system");
+        const menuSections = [
+          { title: t("Language"), color: "#5fa2ff", has: (type) => type === "core" },
+          { title: t("Game systems"), color: "#b978ff", has: (type) => type === "system" },
+          { title: t("Custom packs"), color: "#ff9440", has: (type) => type !== "core" && type !== "system" }
+        ];
+        const menuEntries = [];
+        for (const section of menuSections) {
+          const members = dictionaries.filter((dict) => section.has(menuTypeOf(dict)));
+          if (members.length) menuEntries.push({ section }, ...members.map((dict) => ({ dict })));
+        }
+
+        for (const { section, dict } of menuEntries) {
+          if (section) {
+            const sectionTitle = document.createElement("div");
+            sectionTitle.textContent = section.title;
+            sectionTitle.style.cssText = css(
+              "padding:" + (dropdown.childElementCount ? "8px" : "2px") + " 4px 0;",
+              "font-size:10.5px;",
+              "font-weight:800;",
+              "letter-spacing:.05em;",
+              "text-transform:uppercase;",
+              "cursor:default;",
+              "color:" + section.color + ";"
+            );
+            dropdown.appendChild(sectionTitle);
+            continue;
+          }
+
           const item = document.createElement("button");
           item.type = "button";
           item.style.cssText = css(
@@ -2684,34 +2805,7 @@
                 return;
               }
 
-              draftDict = res.entries;
-              draftMeta = res.meta;
-              draftBaseDict = { ...draftDict };
-              draftTextEditedByUser = false;
-
-              const importedPackId = String(draftMeta?.id || "").trim();
-              const importedPackType = String(draftMeta?.type || "core").trim().toLowerCase();
-              const importedPackLang = String(draftMeta?.lang || "und").trim().toLowerCase();
-
-              if (importedPackId) {
-                draftPacks = {
-                  ...draftPacks,
-                  [importedPackId]: {
-                    meta: draftMeta,
-                    entries: draftBaseDict
-                  }
-                };
-                const desiredIds = importedPackType === "core"
-                  ? [importedPackId, ...(draftActivePackIds || [])]
-                  : [...(draftActivePackIds || []), importedPackId];
-                draftActivePackIds = normalizeActivePackIds(draftPacks, desiredIds, importedPackLang);
-              }
-
-              filterQuery = "";
-              searchInput.value = "";
-              refreshTextarea();
-              refreshCurrentDictionaryInfo();
-              setUnsavedChanges(true);
+              addImportedPackToDraft(res);
             } catch (err) {
               console.error("[A-Translator] GitHub import error", err);
 
@@ -2820,68 +2914,175 @@
     let draftPacks = loadDictionaryPacks();
     let savedActivePackIdsSnapshot = serializePackIds(draftActivePackIds);
 
-    function saveUserOverridesFromDraft(meta, baseEntries, nextEntries) {
-      const safeMeta = meta && typeof meta === "object" ? meta : {};
-      const lang = String(safeMeta.lang || "und").trim().toLowerCase() || "und";
-      const id = lang !== "und" ? lang + "-user" : "user-overrides";
+    // Dictionaries imported, updated or deleted since the last save. Nothing is written before "Save".
+    const changedPackIds = new Set();
+    const deletedPackIds = new Set();
 
-      const packs = loadDictionaryPacks();
-      const existingPack = packs[id] && typeof packs[id] === "object" ? packs[id] : null;
-      const existingEntries = existingPack?.entries && typeof existingPack.entries === "object" && !Array.isArray(existingPack.entries)
-        ? existingPack.entries
-        : {};
+    const isUserPackId = (id) => getDictionaryPackType(draftPacks[id]) === "user";
 
-      const entries = { ...existingEntries };
-      const base = baseEntries && typeof baseEntries === "object" && !Array.isArray(baseEntries) ? baseEntries : {};
-      const next = nextEntries && typeof nextEntries === "object" && !Array.isArray(nextEntries) ? nextEntries : {};
+    // The text shown in the editor is the active stack; the base is the same stack without the personal edits.
+    let draftTextIncludesUserPack = false;
+    function rebuildDraftText() {
+      const activeIds = draftActivePackIds || [];
+      draftDict = compileActiveDictionary(draftPacks, activeIds);
+      draftBaseDict = compileActiveDictionary(draftPacks, activeIds.filter((id) => !isUserPackId(id)));
+      draftTextIncludesUserPack = activeIds.some(isUserPackId);
+      draftTextEditedByUser = false;
+      knownKeys = new Set(Object.keys(draftDict));
+    }
 
-      for (const [k, v] of Object.entries(next)) {
+    // Up to 2.4.0 the editor misread the entries whose key contains "=" and the texts of several lines, and stored the
+    // pieces as personal edits. Those exact pieces are found by reading the dictionaries the old way, then removed.
+    function removeMisreadUserEntries() {
+      const userIds = Object.keys(draftPacks).filter(isUserPackId);
+      if (!userIds.length) return;
+
+      const misread = new Set();
+      const pair = (src, dst) => JSON.stringify([src, dst]);
+      for (const id of Object.keys(draftPacks)) {
+        if (isUserPackId(id)) continue;
+        const source = compileActiveDictionary(draftPacks, [id]);
+        for (const [k, v] of Object.entries(source)) {
+          if (!k.includes("=") && !/[\r\n]/.test(k + v)) continue;
+          for (const line of (k + " = " + v).split(/\r\n|\r|\n/)) {
+            const i = line.indexOf("=");
+            if (i === -1) continue;
+            const src = line.slice(0, i).trim().toLowerCase();
+            const dst = line.slice(i + 1).trim();
+            if (src && dst && source[src] !== dst) misread.add(pair(src, dst));
+          }
+        }
+      }
+
+      for (const id of userIds) {
+        const entries = draftPacks[id].entries || {};
+        const kept = Object.entries(entries).filter(([k, v]) => !misread.has(pair(k, v)));
+        if (kept.length === Object.keys(entries).length) continue;
+        if (!kept.length) { removePackFromDraft(id); continue; }
+        draftPacks = { ...draftPacks, [id]: { ...draftPacks[id], entries: Object.fromEntries(kept) } };
+        changedPackIds.add(id);
+      }
+    }
+
+    if (Object.keys(draftPacks).length > 0) rebuildDraftText();
+
+    function getDraftLang() {
+      const activeIds = draftActivePackIds || [];
+      const mainId = activeIds.find((id) => getDictionaryPackType(draftPacks[id]) === "core") || activeIds[0];
+      const lang = mainId ? getDictionaryPackLang(draftPacks[mainId]) : String(draftMeta?.lang || "").trim().toLowerCase();
+      return lang || String(navigator.language || "und").split("-")[0].toLowerCase() || "und";
+    }
+
+    // Puts what was typed in the editor into the personal edits of the draft: only what differs from the dictionaries.
+    function commitTextEdits() {
+      if (!draftTextEditedByUser) return;
+      draftTextEditedByUser = false;
+
+      const lang = getDraftLang();
+      const id =
+        (draftActivePackIds || []).find(isUserPackId) || (lang !== "und" ? lang + "-user" : "user-overrides");
+      const existingPack = draftPacks[id] && typeof draftPacks[id] === "object" ? draftPacks[id] : null;
+
+      // Personal edits that were switched off are not in the text: keep them.
+      const entries = existingPack && !draftTextIncludesUserPack ? { ...existingPack.entries } : {};
+      for (const [k, v] of Object.entries(draftDict || {})) {
         const src = String(k || "").trim().toLowerCase();
         const dst = String(v || "").trim();
         if (!src || !dst) continue;
-
-        const baseDst = String(base[src] || "").trim();
-        if (dst !== baseDst) entries[src] = dst;
-        else delete entries[src];
-      }
-
-      for (const k of Object.keys(existingEntries)) {
-        const src = String(k || "").trim().toLowerCase();
-        if (!src) continue;
-        if (!Object.prototype.hasOwnProperty.call(next, src)) delete entries[src];
-      }
-
-      for (const k of Object.keys(base)) {
-        const src = String(k || "").trim().toLowerCase();
-        if (!src) continue;
-        if (!Object.prototype.hasOwnProperty.call(next, src)) delete entries[src];
+        if (dst !== String(draftBaseDict[src] || "").trim()) entries[src] = dst;
       }
 
       if (Object.keys(entries).length === 0) {
-        delete packs[id];
-        draftActivePackIds = (draftActivePackIds || []).filter((packId) => packId !== id);
-        saveDictionaryPacks(packs);
-        return "";
+        if (existingPack) removePackFromDraft(id);
+        return;
       }
 
-      packs[id] = {
-        meta: {
-          ...(existingPack?.meta || {}),
-          id,
-          name: existingPack?.meta?.name || "User overrides",
-          lang,
-          type: "user",
-          dictVersion: existingPack?.meta?.dictVersion || "0",
-          scriptVersion: SCRIPT_VERSION,
-          source: "user",
-          sourceLabel: "User overrides",
-          updatedAt: new Date().toISOString()
-        },
-        entries
+      draftPacks = {
+        ...draftPacks,
+        [id]: {
+          meta: {
+            ...(existingPack?.meta || {}),
+            id,
+            name: existingPack?.meta?.name || "User overrides",
+            lang,
+            type: "user",
+            dictVersion: existingPack?.meta?.dictVersion || "0",
+            scriptVersion: SCRIPT_VERSION,
+            source: "user",
+            sourceLabel: "User overrides"
+          },
+          entries
+        }
       };
+      changedPackIds.add(id);
+      deletedPackIds.delete(id);
+      draftActivePackIds = normalizeActivePackIds(draftPacks, [...(draftActivePackIds || []), id], lang);
+    }
 
-      saveDictionaryPacks(packs);
-      return id;
+    function removePackFromDraft(id) {
+      draftPacks = { ...draftPacks };
+      delete draftPacks[id];
+      draftActivePackIds = (draftActivePackIds || []).filter((otherId) => otherId !== id);
+      changedPackIds.delete(id);
+      deletedPackIds.add(id);
+    }
+
+    function refreshDraftView() {
+      rebuildDraftText();
+      filterQuery = "";
+      searchInput.value = "";
+      refreshTextarea();
+      refreshCurrentDictionaryInfo();
+      setUnsavedChanges(true);
+    }
+
+    function addImportedPackToDraft(res) {
+      commitTextEdits();
+
+      const id = String(res.meta?.id || "").trim();
+      if (!id) return;
+      const type = String(res.meta.type || "core").trim().toLowerCase();
+      const lang = String(res.meta.lang || "und").trim().toLowerCase();
+
+      draftMeta = res.meta;
+      draftPacks = { ...draftPacks, [id]: { meta: res.meta, entries: res.entries } };
+      changedPackIds.add(id);
+      deletedPackIds.delete(id);
+
+      const activeIds = draftActivePackIds || [];
+      draftActivePackIds = normalizeActivePackIds(
+        draftPacks,
+        type === "core" ? [id, ...activeIds] : [...activeIds, id],
+        lang
+      );
+      draftEnabled = true;
+
+      refreshDraftView();
+    }
+
+    async function deleteDictionaryPack(packId) {
+      const id = String(packId || "").trim();
+      const pack = draftPacks[id];
+      if (!pack) return;
+
+      const ok = await openConfirmDialog({
+        title: t("Delete Module?"),
+        message: getDictionaryPackDisplayName(pack, id),
+        confirmLabel: t("Delete"),
+        cancelLabel: t("Cancel"),
+        danger: true
+      });
+      if (!ok) return;
+
+      commitTextEdits();
+      removePackFromDraft(id);
+      // The language just deleted was the only thing active: go back to what was active at the last save.
+      if (draftActivePackIds.length === 0) draftActivePackIds = normalizeActivePackIds(draftPacks, loadActivePackIds());
+      if (String(draftMeta?.id || "") === id) {
+        const nextId = (draftActivePackIds || [])[0];
+        draftMeta = nextId ? { ...draftPacks[nextId].meta } : {};
+      }
+      refreshDraftView();
     }
 
     function updateUnsavedChangesState() {
@@ -3008,34 +3209,7 @@
           return;
         }
 
-        draftDict = res.entries;
-        draftMeta = res.meta;
-        draftBaseDict = { ...draftDict };
-        draftTextEditedByUser = false;
-
-        const importedPackId = String(draftMeta?.id || "").trim();
-        const importedPackType = String(draftMeta?.type || "user").trim().toLowerCase();
-        const importedPackLang = String(draftMeta?.lang || "und").trim().toLowerCase();
-
-        if (importedPackId) {
-          draftPacks = {
-            ...draftPacks,
-            [importedPackId]: {
-              meta: draftMeta,
-              entries: draftBaseDict
-            }
-          };
-          const desiredIds = importedPackType === "core"
-            ? [importedPackId, ...(draftActivePackIds || [])]
-            : [...(draftActivePackIds || []), importedPackId];
-          draftActivePackIds = normalizeActivePackIds(draftPacks, desiredIds, importedPackLang);
-        }
-
-        filterQuery = "";
-        searchInput.value = "";
-        refreshTextarea();
-        refreshCurrentDictionaryInfo();
-        setUnsavedChanges(true);
+        addImportedPackToDraft(res);
 
         exportHint.textContent = tf("Imported {n} new entries", { n: res.count }) + " (" + res.mode + ")";
         setTimeout(() => (exportHint.textContent = ""), 2500);
@@ -3139,12 +3313,12 @@
         return getPackLang(pack) === preferredLang;
       });
       const corePacks = activePacks.filter(({ pack }) => getPackType(pack) === "core");
-      const activeLang = getPackLang(corePacks[0]?.pack || activePacks[0]?.pack || fallbackCorePack?.pack || null);
+      const activeLang = getPackLang(corePacks[0]?.pack || activePacks[0]?.pack || fallbackCorePack?.pack || allPacks[0]?.pack || null);
 
       const sameLanguage = ({ pack }) => getPackLang(pack) === activeLang;
 
+      // Every stored language is listed, so that each one can be chosen or deleted.
       const languagePacks = allPacks
-        .filter(sameLanguage)
         .filter(({ pack }) => getPackType(pack) === "core");
 
       const systemPacks = activePacks.filter(({ pack }) => getPackType(pack) === "system");
@@ -3213,8 +3387,8 @@
         const hasUpdate = updateAvailablePackIds.has(packId);
         const statusHtml = active && supportsUpdateStatus
           ? hasUpdate
-            ? "<button type='button' class='at-pack-update' data-pack-id='" + escapeHtml(packId) + "' style='appearance:none;padding:0;margin:0;border:0;background:transparent;color:rgba(255,95,95,.95);font:inherit;font-size:9.5px;font-weight:800;line-height:1;cursor:pointer;text-transform:lowercase;'>" + t("update") + "</button>"
-            : "<span style='font-size:9.5px;font-weight:600;color:rgba(255,255,255,.42);'>" + t("up to date") + "</span>"
+            ? "<button type='button' class='at-pack-update' data-pack-id='" + escapeHtml(packId) + "' style='appearance:none;padding:0;margin:0;border:0;background:transparent;color:rgba(255,95,95,.95);font:inherit;font-size:9.5px;font-weight:800;line-height:1;cursor:pointer;text-transform:lowercase;'>" + escapeHtml(t("update")) + "</button>"
+            : "<span style='font-size:9.5px;font-weight:600;color:rgba(255,255,255,.42);'>" + escapeHtml(t("up to date")) + "</span>"
           : "";
         const entryCount = getEffectiveEntryCount({ id, pack });
         const secondaryHtml = type === "user"
@@ -3226,13 +3400,14 @@
         const toggleBorder = active ? "rgba(90,220,135,.36)" : "rgba(255,255,255,.10)";
         const toggleColor = active ? "rgba(95,220,140,.68)" : "rgba(255,255,255,.22)";
 
-        return "<div class='at-pack-row' data-pack-id='" + escapeHtml(id) + "' style='display:grid;grid-template-columns:18px minmax(0,1fr) auto;column-gap:8px;align-items:center;width:100%;min-width:0;cursor:default;opacity:" + opacity + ";text-align:left;'>" +
+        return "<div class='at-pack-row' data-pack-id='" + escapeHtml(id) + "' style='display:grid;grid-template-columns:18px minmax(0,1fr) auto 16px;column-gap:8px;align-items:center;width:100%;min-width:0;cursor:default;opacity:" + opacity + ";text-align:left;'>" +
           "<button type='button' class='at-pack-toggle' aria-label='" + escapeHtml(tf(active ? "Disable {name}" : "Enable {name}", { name })) + "' style='appearance:none;padding:0;margin:0;width:16px;height:16px;border-radius:5px;border:1px solid " + toggleBorder + ";background:" + toggleBg + ";color:" + toggleColor + ";font-size:10px;font-weight:800;line-height:14px;display:inline-flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);cursor:pointer;'>" + (active ? "&#10003;" : "") + "</button>" +
           "<span style='min-width:0;display:flex;align-items:baseline;justify-content:flex-start;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;'>" +
             "<span style='font-size:11.5px;font-weight:700;color:rgba(255,255,255,.92);overflow:hidden;text-overflow:ellipsis;text-align:left;'>" + escapeHtml(name) + "</span>" +
             "<span style='display:inline-flex;align-items:baseline;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left;'>" + secondaryHtml + "</span>" +
           "</span>" +
           "<span style='padding:2px 7px;border-radius:5px;background:" + config.badgeBg + ";color:rgba(255,255,255,.88);font-size:10.5px;font-weight:700;white-space:nowrap;justify-self:end;'>" + escapeHtml(label) + "</span>" +
+          "<button type='button' class='at-pack-delete' title='" + escapeHtml(t("Delete")) + "' aria-label='" + escapeHtml(t("Delete") + " " + name) + "' style='appearance:none;padding:0;margin:0;width:16px;height:16px;border:0;border-radius:5px;background:transparent;color:rgba(255,120,120,.85);font-size:14px;font-weight:700;line-height:16px;cursor:pointer;'>&times;</button>" +
         "</div>";
       };
 
@@ -3256,7 +3431,7 @@
           "<div style='width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:" + config.color + ";'>" + config.icon + "</div>" +
           "<div style='min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;'>" +
             "<div style='min-width:0;text-align:left;line-height:16px;height:16px;'>" +
-              "<span style='position:relative;display:inline-block;padding-right:" + titlePadding + ";font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:" + config.color + ";text-align:left;white-space:nowrap;line-height:16px;'>" + config.title + infoButton + "</span>" +
+              "<span style='position:relative;display:inline-block;padding-right:" + titlePadding + ";font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:" + config.color + ";text-align:left;white-space:nowrap;line-height:16px;'>" + escapeHtml(config.title) + infoButton + "</span>" +
             "</div>" +
             "<div style='display:flex;flex-direction:column;align-items:stretch;gap:7px;width:100%;min-width:0;'>" + body + "</div>" +
           "</div>" +
@@ -3310,6 +3485,14 @@
           event.preventDefault();
           event.stopPropagation();
           updateDictionaryPack(button.dataset.packId || "");
+        });
+      });
+
+      dictionaryPacksInfo.querySelectorAll(".at-pack-delete").forEach((button) => {
+        button.addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          deleteDictionaryPack(button.closest(".at-pack-row").dataset.packId || "");
         });
       });
 
@@ -3504,31 +3687,19 @@
         const oldPackId = String(packId || "").trim();
         const nextPackId = String(res.meta?.id || oldPackId).trim() || oldPackId;
 
-        draftPacks = { ...draftPacks };
-        if (oldPackId && oldPackId !== nextPackId) delete draftPacks[oldPackId];
-        draftPacks[nextPackId] = {
-          meta: res.meta,
-          entries: res.entries
-        };
-
-        draftActivePackIds = (draftActivePackIds || []).map((id) =>
-          id === oldPackId ? nextPackId : id
-        );
+        commitTextEdits();
+        const wasActive = (draftActivePackIds || []).map((id) => (id === oldPackId ? nextPackId : id));
+        if (oldPackId && oldPackId !== nextPackId) removePackFromDraft(oldPackId);
+        draftPacks = { ...draftPacks, [nextPackId]: { meta: res.meta, entries: res.entries } };
+        changedPackIds.add(nextPackId);
+        deletedPackIds.delete(nextPackId);
         draftActivePackIds = normalizeActivePackIds(
           draftPacks,
-          draftActivePackIds,
+          wasActive,
           String(res.meta?.lang || "").trim().toLowerCase()
         );
-
-        draftDict = compileActiveDictionary(draftPacks, draftActivePackIds);
         draftMeta = res.meta;
-        draftBaseDict = { ...res.entries };
-        draftTextEditedByUser = false;
-        filterQuery = "";
-        searchInput.value = "";
-        refreshTextarea();
-        refreshCurrentDictionaryInfo();
-        setUnsavedChanges(true);
+        refreshDraftView();
       } catch (e) {
         console.error("[A-Translator] Dictionary update error", e);
         await openConfirmDialog({
@@ -3754,9 +3925,7 @@
 
       currentFilteredKeys = filtered
         .map((line) => {
-          const idx = line.indexOf("=");
-          if (idx === -1) return null;
-          return line.slice(0, idx).trim().toLowerCase();
+          return parseLine(line)?.src || null;
         })
         .filter(Boolean);
 
@@ -3772,17 +3941,10 @@
 
       const parsed = {};
       for (const line of String(textarea.value || "").split("\n")) {
-        const l = line.trim();
-        if (!l || l.startsWith("#")) continue;
+        const entry = parseLine(line);
+        if (!entry || !entry.dst) continue;
 
-        const idx = l.indexOf("=");
-        if (idx === -1) continue;
-
-        const src = l.slice(0, idx).trim().toLowerCase();
-        const dst = l.slice(idx + 1).trim();
-        if (!src || !dst) continue;
-
-        parsed[src] = dst;
+        parsed[entry.src] = entry.dst;
       }
 
       if (candidateMode) {
@@ -3931,8 +4093,15 @@
 
         resetDictionary();
         draftDict = {};
+        draftBaseDict = {};
+        draftMeta = {};
         draftPacks = {};
         draftActivePackIds = [];
+        draftTextIncludesUserPack = false;
+        draftTextEditedByUser = false;
+        changedPackIds.clear();
+        deletedPackIds.clear();
+        savedActivePackIdsSnapshot = serializePackIds([]);
         filterQuery = "";
         searchInput.value = "";
         refreshTextarea();
@@ -3989,16 +4158,9 @@ function applyEditsFromTextarea() {
   const lines = String(textarea.value || "").split("\n");
 
   for (const line of lines) {
-    const l = line.trim();
-    if (!l || l.startsWith("#")) continue;
-
-    const idx = l.indexOf("=");
-    if (idx === -1) continue;
-
-    const src = l.slice(0, idx).trim().toLowerCase();
-    const dst = l.slice(idx + 1).trim();
-
-    if (!src) continue;
+    const entry = parseLine(line);
+    if (!entry) continue;
+    const { src, dst } = entry;
 
     if (dst) {
       draftDict[src] = dst;
@@ -4009,63 +4171,31 @@ function applyEditsFromTextarea() {
 }
 
 btnSave.addEventListener("click", () => {
-      if (editorHasUnsavedChanges && typeof applyEditsFromTextarea === "function") {
-        applyEditsFromTextarea();
-      }
+      if (draftTextEditedByUser) applyEditsFromTextarea();
+      commitTextEdits();
+      removeMisreadUserEntries();
 
-    const nextMeta = { ...(draftMeta || {}) };
-    if (!nextMeta.lang) {
-      const guessed = String(navigator.language || "undefined")
-        .split("-")[0]
-        .toLowerCase();
-      nextMeta.lang = guessed || "undefined";
+    for (const id of changedPackIds) {
+      if (draftPacks[id]) saveDictionaryPackOnly({ ...draftPacks[id].meta, id }, draftPacks[id].entries);
     }
-    if (!nextMeta.dictVersion) {
-      nextMeta.dictVersion = "1";
+    if (deletedPackIds.size > 0) {
+      const storedPacks = loadDictionaryPacks();
+      for (const id of deletedPackIds) delete storedPacks[id];
+      saveDictionaryPacks(storedPacks);
     }
 
-    const nextType = String(nextMeta.type || "core").trim().toLowerCase();
-    const nextLang = String(nextMeta.lang || "und").trim().toLowerCase();
-    const desiredActivePackIds = Array.isArray(draftActivePackIds) ? [...draftActivePackIds] : [];
-    const entriesForPack = nextType === "user" ? draftDict : draftBaseDict;
-    const shouldSaveCurrentPack = editorHasUnsavedChanges;
-    const shouldUpdateUserOverrides = draftTextEditedByUser;
-
-    const savedPack = shouldSaveCurrentPack
-      ? saveDictionaryPackOnly(nextMeta, entriesForPack)
-      : { meta: nextMeta, entries: entriesForPack };
-
-    const savedPackId = String(savedPack?.meta?.id || nextMeta.id || "").trim();
-    const packsAfterSave = loadDictionaryPacks();
-    const normalizedDesiredIds =
-      shouldSaveCurrentPack && savedPackId && desiredActivePackIds.length === 0
-        ? [savedPackId]
-        : desiredActivePackIds;
-
+    const savedLang = getDraftLang();
+    draftPacks = loadDictionaryPacks();
     draftActivePackIds = draftEnabled
-      ? normalizeActivePackIds(packsAfterSave, normalizedDesiredIds, nextLang)
-      : [];
-
-    if (nextType !== "user" && shouldUpdateUserOverrides) {
-      const userPackId = saveUserOverridesFromDraft(savedPack.meta, draftBaseDict, draftDict);
-      if (userPackId && draftEnabled) {
-        draftActivePackIds = Array.from(new Set([...(draftActivePackIds || []), userPackId]));
-      }
-    }
-
-    draftActivePackIds = draftEnabled
-      ? normalizeActivePackIds(loadDictionaryPacks(), draftActivePackIds, nextLang)
+      ? normalizeActivePackIds(draftPacks, draftActivePackIds, savedLang)
       : [];
     saveActivePackIds(draftActivePackIds);
 
-    const compiledDict = compileActiveDictionary(loadDictionaryPacks(), draftActivePackIds);
-
-    saveMeta(savedPack.meta);
-    saveDictionary(compiledDict);
-    draftDict = compiledDict;
-    draftBaseDict = loadDictionaryWithoutUserOverrides();
-    draftMeta = savedPack.meta;
-    draftPacks = loadDictionaryPacks();
+    draftMeta = { ...(draftMeta || {}), lang: draftMeta?.lang || savedLang, dictVersion: draftMeta?.dictVersion || "1" };
+    saveMeta(draftMeta);
+    saveDictionary(compileActiveDictionary(draftPacks, draftActivePackIds));
+    changedPackIds.clear();
+    deletedPackIds.clear();
     savedActivePackIdsSnapshot = serializePackIds(draftActivePackIds);
     setUnsavedChanges(false);
 

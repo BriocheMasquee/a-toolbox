@@ -5,7 +5,7 @@
 
   Ferramenta de localização comunitária e não oficial para o [Alchemy VTT](https://alchemyrpg.com)
 
-  ![Versão](https://img.shields.io/badge/vers%C3%A3o-2.3.0-blue)
+  ![Versão](https://img.shields.io/badge/vers%C3%A3o-2.4.1-blue)
   ![Alchemy](https://img.shields.io/badge/testado%20com%20Alchemy-1.50.0-green)
   ![Idiomas](https://img.shields.io/badge/idiomas-FR%20%7C%20ES%20%7C%20NL%20%7C%20PL%20%7C%20PT--BR-lightgrey)
   ![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)
@@ -176,7 +176,7 @@ As entradas também podem conter `{variáveis}` (`"{n} dice rolled"`), variantes
 
 O A-Translator pode descobrir os dicionários oficiais no GitHub, importá-los, detectar novas versões e atualizar cada módulo individualmente. Um dicionário só é atualizado quando o seu `dictVersion` aumenta.
 
-Compatibilidade: a versão 2.3.0 foi testada com o Alchemy 1.50.0. Atualizações do Alchemy podem alterar alguns textos; os dicionários são atualizados em consequência.
+Compatibilidade: a versão 2.4.1 foi testada com o Alchemy 1.50.0. Atualizações do Alchemy podem alterar alguns textos; os dicionários são atualizados em consequência.
 
 As instalações da Versão 1 são migradas automaticamente, sem nenhuma conversão manual.
 
