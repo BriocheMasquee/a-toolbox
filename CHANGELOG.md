@@ -1,5 +1,11 @@
 # Changelog
 
+## Dictionaries 4.5 — 2026-12-30
+
+### Added
+- More than 100 texts of Alchemy still in English, in each core dictionary (FR, ES, NL, PL, PT-BR) and in the `XX-core` template: new "Reveal", "Export" and import texts, terrain and lighting, standee, map variants and backgrounds, free core system module, list of available systems, item drop zones, empty descriptions, upload and folder messages.
+- Texts of A-Organizer.
+
 ## Dictionaries 4.4 — 2026-12-28
 
 The script is unchanged (2.3.0).

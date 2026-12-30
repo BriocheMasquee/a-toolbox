@@ -130,11 +130,11 @@ From the A-Translator window you can:
 
 | Dictionary | Type | Version |
 |---|---|---|
-| French — Core UI | core | 4.4 |
-| Spanish — Core UI | core | 4.4 |
-| Dutch — Core UI | core | 4.4 |
-| Polish — Core UI | core | 4.4 |
-| Brazilian Portuguese — Core UI | core | 4.4 |
+| French — Core UI | core | 4.5 |
+| Spanish — Core UI | core | 4.5 |
+| Dutch — Core UI | core | 4.5 |
+| Polish — Core UI | core | 4.5 |
+| Brazilian Portuguese — Core UI | core | 4.5 |
 | French — D&D 5E | system | 2.0 |
 
 The French dictionary is the reference one. Spanish, Dutch, Polish and Brazilian Portuguese were drafted automatically from it and are **waiting for a review by native speakers**: corrections are very welcome (see [Contributing](#contributing)).
@@ -161,7 +161,7 @@ A dictionary is a JSON file. The keys are the English texts as displayed by Alch
     "name": "French - Core UI",
     "lang": "fr",
     "type": "core",
-    "dictVersion": "4.4"
+    "dictVersion": "4.5"
   },
   "entries": {
     "game": "Partie",
